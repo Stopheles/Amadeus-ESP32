@@ -1,111 +1,62 @@
-# Amadeus ESP32 ｜ 在掌心还原《命运石之门 0》的红莉栖
+<h1 align="center">Amadeus ESP32</h1>
+<p align="center"><strong>A little piece of <em>Steins;Gate 0</em> for your desk.</strong></p>
+<p align="center">
+  <a href="https://github.com/Stopheles/Amadeus-ESP32/releases/tag/v3.0.5">Download v3.0.5</a> ·
+  <a href="docs/setup.md">Set up your board</a> ·
+  <a href="docs/build.md">Build from source</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-**如果把《命运石之门 0》里的 Amadeus 放在书桌上，和她聊完今天的事，明天她还会记得吗？**
+In *Steins;Gate 0*, a call to Amadeus starts with a familiar face on a small screen. I wanted to recreate a quieter moment from that idea. You finish a conversation, switch the device off, and come back the next day. **What will Kurisu remember?**
 
-这个项目从一块 4.3 英寸的 ESP32-S3 触摸屏开始。把屏幕竖起来，让牧濑红莉栖的脸占满画面，等几秒，时钟和按钮就会隐去。她偶尔眨眼，视线轻轻移开，再看回来。点一下屏幕，按下「说话」，就能和她聊起来。
+This fan project turns a 4.3-inch Waveshare touchscreen into a portrait voice companion inspired by Kurisu Makise. The ESP32-S3 draws her expressions, plays her voice and keeps a journal on a microSD card. Once configured, it runs on USB power and Wi-Fi with no PC or personal server.
 
-[下载 v3.0.5 固件](https://github.com/Stopheles/Amadeus-ESP32/releases/tag/v3.0.5) · [安装](#安装) · [使用与记忆管理](GUIDE.md) · [源码构建](#源码构建)
+<p align="center">
+  <img src="docs/expressions.png" width="768" alt="Eight portrait previews. Kurisu looks ahead, rests her chin on her hand, looks surprised, smiles, blushes, frowns, looks sad and turns serious.">
+  <br>
+  <sub>Eight states from the firmware artwork at 480 × 800 per portrait. The numbered labels appear only in this preview.</sub>
+</p>
 
-![红莉栖的八种画面状态，依次为待机、思考、惊讶、微笑、害羞、生气、难过和认真](docs/expressions.png)
+## The first minute
 
-*画面预览由固件素材合成，展示 480 × 800 竖屏构图。左上角编号仅用于预览，设备上不会显示。*
+Tap the portrait to reveal the controls, then tap **说话** (Talk). Try asking something a little unfair.
 
-## 想还原的三个瞬间
+> If I sent yesterday’s version of myself a warning, which of us would remember sending it?
 
-### 你还没开口，她已经在屏幕那头了
+The character prompt favors a short answer, a concrete example and the occasional dry objection. Try disagreeing. You can interrupt a reply with **打断** (Interrupt), or let the device listen for a follow-up. After a few seconds of silence it goes back to idle. The controls disappear, Kurisu blinks, and every so often she glances away.
 
-最早的版本把小头像直接放大，眼睛和刘海都有明显的方块感。现在用独立的高清资源包，日常眨眼只更新眼睛，说话时按音量切换口型。待机时偶尔看向一旁，开始录音后收回视线。屏幕上有七种额外表情，思考时还能看到她托着下巴。
+For a better test of Amadeus, tell her **“I named the mint plant on my windowsill Unit Two.”** Check that the note appears in **设置 → 更多 → 记忆管理** (Settings → More → Memory). Restart, reconnect and ask **“What did I name my mint plant?”** This tests whether a detail survived beyond the current conversation. You can inspect, correct or delete the note if she gets it wrong.
 
-### 叫她一声「助手」，看看她怎么回
+## What lives on the board?
 
-角色设定参考了牧濑红莉栖理性、机敏、爱追问的说话方式。可以试试这些开场白，回答由模型实时生成。
-
-- 「助手，如果我把明天的彩票号码发给昨天的自己，今天的我会记得吗？」
-- 「假设有两个拥有完全相同记忆的我，你怎么判断哪个才是昨天跟你聊天的人？」
-- 「先别急着反驳我，今天我们换一下，你来替时间旅行辩护。」
-
-默认音色为小野杏（Ono Anna），可在设置中切换。使用日语或英语提问时，屏幕逐句显示原文和中文，语音读出原文。想插话可以点「打断」。默认通过触摸开始对话，没有设置语音唤醒词。
-
-### 隔了一天，还能接着昨天聊
-
-第一次可以告诉她「我把阳台上那盆薄荷叫作二号机」。随后进入「设置 → 更多 → 记忆管理」，看看她记下了什么。等设备重启并重新联网，再问「我给薄荷取了什么名字？」。如果识别错了，也能在屏幕上修改或删除。
-
-这是一款受《命运石之门 0》（Steins;Gate 0）启发的非官方同人作品。作品里的记忆数字化在这里用对话记录和检索来模拟。没有上传人的意识，也没有原作角色的完整记忆或原声配音。模型可能记错，也可能漏掉相关记录。
-
-## 复刻前需要什么
-
-| 项目 | 本项目使用的配置 |
+| On the ESP32-S3 | In the cloud |
 | --- | --- |
-| 开发板 | 微雪 Waveshare ESP32-S3-Touch-LCD-4.3C-BOX，16 MB Flash。其他 4.3 英寸型号请先核对引脚、音频和分区表 |
-| 储存 | TF / microSD 卡用于持久记忆与文字存档，开发机使用 64 GB 卡。角色画面保存在板载 Flash |
-| 供电 | 首次刷机需要电脑和 USB 数据线。配置完成后可以用独立 USB 电源 |
-| 网络 | 2.4 GHz Wi-Fi 或手机热点。iPhone 搜不到时可打开「最大兼容性」 |
-| 服务 | 自备 DeepSeek 与阿里云百炼 API 密钥，调用可能产生费用 |
+| Touch input, recording and audio playback | Qwen3 ASR Flash transcribes the recording |
+| Local search over the microSD journal | DeepSeek Flash generates the reply using selected context |
+| Sentence timing, bilingual captions and mouth movement | Qwen3 TTS Flash synthesizes each spoken sentence |
 
-## 一句话是怎样得到回答的
+**Voice and language.** Ask in English or Japanese to hear a reply in that language with Simplified Chinese subtitles. For Mandarin questions, choose Mandarin or Japanese speech. The menus are in Simplified Chinese. Five synthetic voices are available, including the default, Ono Anna.
 
-1. **听见**。触屏开始录音，设备把语音交给百炼识别。
-2. **回忆**。设备从 TF 卡检索相关记录，最多选取 10 条、合计约 1800 字节，配合最近几轮对话发给 DeepSeek。
-3. **回答**。百炼按句合成语音，设备缓冲播放，字幕随对应句子开始切换，嘴型跟随声音强弱。
-4. **记住**。设备将提取出的事实、偏好或计划写入本地记忆库。完整文字存档可单独关闭。
+**Animation.** A native-resolution portrait stays on screen while small eye and mouth regions change independently. Speech amplitude drives three mouth openings. The full expression layer handles larger gestures, such as resting a hand under the chin. This lets the little board spend less time redrawing hair and clothing during speech.
 
-设备直接访问以上服务，不需要电脑常驻或自建中转服务器。**本地保存记忆不等于离线对话**。使用前请了解语音、文本和相关记忆会发往哪些服务，尤其是把设备送给别人时。
+**Memory.** The fictional Amadeus preserves a person's memories. This implementation keeps a searchable collection of notes from your own conversations. It can miss a connection, mishear a name or recall an outdated preference. You can review what it saved.
 
-## 安装
+> [!IMPORTANT]
+> Voice conversations require internet access and your own API accounts. Audio goes to Alibaba Cloud. DeepSeek receives the transcript, recent conversation and selected notes. The card stores readable text, and saved API keys are readable from device storage. [Read the privacy and deletion notes](docs/setup.md#privacy-and-deletion) before sharing a device.
 
-从 [Releases](https://github.com/Stopheles/Amadeus-ESP32/releases) 下载压缩包，解压后按 SHA256SUMS.txt 核对文件。仅适用于 16 MB Flash 及所附分区表。先备份原机 Flash 和 TF 卡。以下整套写入会覆盖引导程序、分区表、OTA 状态、应用和资源，已有正常运行的 v3.0.5 无需重刷。请把 COM3 换成实际串口。
+## Make one
 
-~~~sh
-python -m pip install esptool pyserial
-python -m esptool --chip esp32s3 -p COM3 -b 460800 write-flash 0x0 bootloader.bin 0x8000 partition-table.bin 0xd000 ota_data_initial.bin 0x20000 xiaozhi.bin 0x800000 generated_assets.bin 0xB00000 hd_kurisu.bin
-python amadeus_usb.py --port COM3
-~~~
+The tested board is the **Waveshare ESP32-S3-Touch-LCD-4.3C-BOX** with 16 MB of flash. Bring a USB data cable, a microSD card, 2.4 GHz Wi-Fi and access to DeepSeek and Alibaba Cloud Model Studio (DashScope). A 64 GB card was used during development.
 
-在串口工具逐个输入 KEY、VOICE 和 SPACE，按隐藏输入提示配置。北京公共接口的 SPACE 使用 default。PERSIST 将密钥明文写入设备。Wi-Fi 可从屏幕配置。请限制 API 额度，勿分享带凭据的设备备份。TF 卡上的记忆和聊天存档为明文，相关记忆会作为对话上下文发送给模型。安装包不含个人配置或记忆。
-
-## 第一次开机
-
-1. 轻触画面唤出按钮，进入设置，扫描并选择 Wi-Fi。输入密码后设备会重启并尝试连接。
-2. 按上面的串口工具提示配置两个服务。先测试一句短对话，确认能听见回答，再决定是否执行 `PERSIST`。
-3. 进入设置调整音量、亮度、字幕字号、语言和音色。若屏幕方向相反，可以旋转 180°。
-4. 拔掉电脑数据线，改用独立电源，确认可以自动连回网络、正常回答并读回刚才保存的记忆。
-
-| 遇到的问题 | 优先检查 |
+| I want to… | Start here |
 | --- | --- |
-| 屏幕只剩人物，找不到设置 | 空闲约 3 秒后控件自动隐藏，轻触画面即可恢复 |
-| 有界面但没有人物 | 检查高清包是否写到绝对地址 `0xB00000`，并核对 SHA256SUMS.txt |
-| 重启后又要配置密钥 | 确认串口工具执行过 `PERSIST`，仅退出工具不会持久保存 |
-| 回答正常但记不住 | 检查 TF 卡是否挂载，再到记忆管理确认条目是否存在。聊天存档与可检索记忆分开管理 |
+| Install the prebuilt firmware | [Download, verify and flash](docs/setup.md#install-the-firmware) |
+| Connect a hotspot or change the voice | [First conversation and controls](docs/setup.md#first-conversation) |
+| Fix a missing portrait or a silent reply | [Troubleshooting](docs/setup.md#troubleshooting) |
+| Change the character, memory or artwork | [Source map and build guide](docs/build.md) |
 
-## 从哪里开始改
+The v3.0.5 application has run on the target board. A complete installation on a blank board still needs verification. Check the exact board and back up your flash before writing.
 
-| 想改的地方 | 代码入口 |
-| --- | --- |
-| 角色说话方式、语言和音色 | [ama_mode.h](overlay/main/ama_mode.h) |
-| 表情切换、字幕、视线与对话流程 | [direct.cc](overlay/main/direct.cc) |
-| 记忆写入和检索排序 | [ama_journal.h](overlay/main/ama_journal.h) |
-| 图片裁切和 RGB565 资源打包 | [build_hd_kurisu.py](build_hd_kurisu.py) |
-| USB 配置工具 | [amadeus_usb.py](overlay/scripts/amadeus_usb.py) |
+## Credits
 
-## 源码构建
-
-基于 [xiaozhi-esp32 v2.6.1](https://github.com/78/xiaozhi-esp32/tree/275a70764fb24fb7c9bd0e2aee5112d51a313902)。所有定制源文件位于 overlay。使用 Python 3.12、Git 和 ESP-IDF 6.1.1，在已激活 IDF 的终端执行以下命令。
-
-~~~sh
-python prepare.py
-cd firmware
-idf.py -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;board.defaults" set-target esp32s3
-idf.py -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;board.defaults" build
-~~~
-
-prepare.py 校验上游提交并覆盖定制文件。主要入口为 main/direct.cc，本地记忆见 main/ama_journal.h。高清包独立存放在 assets 分区偏移 0x300000，标准构建不会生成它。先确认生成的 generated_assets.bin 不超过 3145728 字节，高清包不超过 5242880 字节。使用发布包的高清文件，或安装 Pillow、numpy、FFmpeg 后将 KURISU_SOURCE 指向含 video 子目录的原素材目录并运行 build_hd_kurisu.py。原始视频不随仓库分发。
-
-## 验证范围
-
-v3.0.5 应用已在目标板启动，实测待机 18 秒内动画定时回调 574 次，已观察到视线计数变化。该数据不代表整屏帧率。整套安装包尚未在空白板上全量刷写验证。
-
-## 致谢与许可
-
-感谢 [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 提供固件基础，也感谢《命运石之门》系列带来的灵感。
-
-保留上游 MIT 许可。角色和美术资源权利归各自权利人，未包含在代码许可内。公开代码不代表获得角色或美术资源的再分发授权。
+Built on [xiaozhi-esp32 v2.6.1](https://github.com/78/xiaozhi-esp32/tree/275a70764fb24fb7c9bd0e2aee5112d51a313902). This is an unofficial fan project inspired by *Steins;Gate 0*. The [MIT license](LICENSE) covers the code. The characters and artwork belong to their respective rights holders and are outside that license.
