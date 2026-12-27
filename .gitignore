@@ -1,0 +1,7 @@
+/firmware/
+/local-assets/
+*.bin
+*.zip
+*.log
+.env*
+__pycache__/
